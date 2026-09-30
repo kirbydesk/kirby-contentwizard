@@ -167,25 +167,6 @@ Kirby::plugin('kirbydesk/contentwizard', [
                 'help'   => t('contentwizard.secret.pexels.help', 'Optional: background videos and card photos. Free at pexels.com/api.'),
             ],
         ],
-
-        // Entry for pagewizard's shared "AI" view button. Pages are
-        // written in the default language; translatewizard handles the rest.
-        'aiActions' => function ($model): array {
-            $kirby   = App::instance();
-            $default = $kirby->defaultLanguage();
-            $current = $kirby->language();
-
-            if ($default !== null && $current !== null && $current->code() !== $default->code()) return [];
-            if (!_contentwizard_supports($model)) return [];
-
-            return [
-                [
-                    'label'  => t('contentwizard.action.generate', 'Create page with AI'),
-                    'icon'   => 'wand',
-                    'dialog' => 'contentwizard/' . ($model->panel()?->path() ?? ''),
-                ],
-            ];
-        },
     ],
 
     'api' => [
@@ -218,6 +199,24 @@ Kirby::plugin('kirbydesk/contentwizard', [
     'areas' => [
         'site' => function () {
             return [
+                // its own view button (panel.viewButtons: "contentwizard"):
+                // pages are written in the default language, translatewizard
+                // handles the rest; the button opens the dialog at once
+                'buttons' => [
+                    'contentwizard' => function ($model = null) {
+                        if ($model === null) return null;
+                        $kirby   = App::instance();
+                        $default = $kirby->defaultLanguage();
+                        $current = $kirby->language();
+                        if ($default !== null && $current !== null && $current->code() !== $default->code()) return null;
+                        if (!_contentwizard_supports($model)) return null;
+                        return [
+                            'icon'   => 'ai',
+                            'title'  => t('contentwizard.action.generate', 'Create page with AI'),
+                            'dialog' => 'contentwizard/' . ($model->panel()?->path() ?? ''),
+                        ];
+                    },
+                ],
                 'dialogs' => [
                     'contentwizard/(:all)' => [
                         'load' => function (string $path) {

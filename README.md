@@ -32,7 +32,7 @@ out — Claude cannot provide them. Add those in the panel afterwards.
 ## Requirements
 
 - Kirby 5
-- kirby-pagewizard 1.1.51+ (provides the shared **AI** view button)
+- kirby-pagewizard 1.1.51+
 - An [Anthropic API key](https://console.anthropic.com/)
 
 ## Installation
@@ -87,15 +87,16 @@ Everything else is set per project in the **Project Wizard → AI** tab
 
 ### Panel button
 
-The action appears in the **AI** view button of kirby-pagewizard — in the
-default language, on pages with pagewizard's blocks field. Add the button
-to `panel.viewButtons`:
+The action has its own view button `contentwizard` – in the default
+language, on pages with pagewizard's blocks field; it opens the dialog at
+once. Add the button to `panel.viewButtons` (next to kirby-translatewizard's
+`translatewizard` for the other languages):
 
 ```php
 return [
     'panel' => [
         'viewButtons' => [
-            'page' => ['open', '-', 'settings', 'ai', 'languages', 'status'],
+            'page' => ['open', '-', 'settings', 'contentwizard', 'translatewizard', 'languages', 'status'],
         ],
     ],
 ];
