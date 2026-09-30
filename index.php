@@ -159,12 +159,22 @@ Kirby::plugin('kirbydesk/contentwizard', [
                 'option' => 'anthropic.apiKey',
                 'label'  => t('contentwizard.secret.anthropic', 'Anthropic API key'),
                 'help'   => t('contentwizard.secret.anthropic.help', 'For “Create page with AI”. Create one at console.anthropic.com.'),
+                // valid: the list of models answers (no tokens used)
+                'check'  => fn (string $key): bool => pwSecrets::httpCheck(
+                    'https://api.anthropic.com/v1/models?limit=1',
+                    ['x-api-key: ' . $key, 'anthropic-version: 2023-06-01']
+                ),
             ],
             [
                 'env'    => 'PEXELS_API_KEY',
                 'option' => 'pexels.apiKey',
                 'label'  => t('contentwizard.secret.pexels', 'Pexels API key'),
                 'help'   => t('contentwizard.secret.pexels.help', 'Optional: background videos and card photos. Free at pexels.com/api.'),
+                // valid: one curated photo answers
+                'check'  => fn (string $key): bool => pwSecrets::httpCheck(
+                    'https://api.pexels.com/v1/curated?per_page=1',
+                    ['Authorization: ' . $key]
+                ),
             ],
         ],
     ],
