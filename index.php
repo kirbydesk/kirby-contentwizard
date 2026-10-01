@@ -37,7 +37,7 @@ function _contentwizard_supports($model): bool
  */
 function _contentwizard_key(string $option, string $env): ?string
 {
-    $key = App::instance()->option('kirbydesk.contentwizard.' . $option)
+    $key = App::instance()->option('kirbydesk.kirby-contentwizard.' . $option)
         ?: (class_exists('pwSecrets') ? pwSecrets::get($env) : '')
         ?: getenv($env);
     return is_string($key) && $key !== '' ? $key : null;
@@ -140,7 +140,7 @@ function _contentwizard_settings_form(): array
     return ['fields' => $fields, 'value' => $value];
 }
 
-Kirby::plugin('kirbydesk/contentwizard', [
+Kirby::plugin('kirbydesk/kirby-contentwizard', [
     'options' => [
         'anthropic.apiKey' => null,
         'model'            => 'claude-opus-5',
@@ -283,7 +283,7 @@ Kirby::plugin('kirbydesk/contentwizard', [
 
                             $apiKey = _contentwizard_key('anthropic.apiKey', 'ANTHROPIC_API_KEY');
                             if ($apiKey === null) {
-                                throw new InvalidArgumentException(message: 'No Anthropic API key configured (kirbydesk.contentwizard.anthropic.apiKey).');
+                                throw new InvalidArgumentException(message: 'No Anthropic API key configured (kirbydesk.kirby-contentwizard.anthropic.apiKey).');
                             }
 
                             $request = $kirby->request();
@@ -302,7 +302,7 @@ Kirby::plugin('kirbydesk/contentwizard', [
                             $pexels    = $pexelsKey !== null ? new Pexels($pexelsKey) : null;
                             $catalog   = new BlockCatalog($model, $settings->exclude(), $pexels !== null);
 
-                            $result = (new Generator($apiKey, (string) $kirby->option('kirbydesk.contentwizard.model', 'claude-opus-5')))
+                            $result = (new Generator($apiKey, (string) $kirby->option('kirbydesk.kirby-contentwizard.model', 'claude-opus-5')))
                                 ->generate($catalog->blocks(), [
                                     'language' => $language?->name() ?? 'English',
                                     'title'    => $model->title()->value(),
