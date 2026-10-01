@@ -51,7 +51,7 @@ return [
     'kirbydesk.kirby-contentwizard' => [
         'anthropic' => ['apiKey' => 'sk-ant-…'],
         'pexels'    => ['apiKey' => '…'],   // optional: background videos, card photos
-        'model'     => 'claude-opus-5',      // optional, default
+        'model'     => 'claude-sonnet-5',    // optional, default
     ],
 ];
 ```

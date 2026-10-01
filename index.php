@@ -143,7 +143,7 @@ function _contentwizard_settings_form(): array
 Kirby::plugin('kirbydesk/kirby-contentwizard', [
     'options' => [
         'anthropic.apiKey' => null,
-        'model'            => 'claude-opus-5',
+        'model'            => 'claude-sonnet-5',
 
         // Optional: Pexels API key for the hero's background video and
         // photos on cards.
@@ -302,7 +302,7 @@ Kirby::plugin('kirbydesk/kirby-contentwizard', [
                             $pexels    = $pexelsKey !== null ? new Pexels($pexelsKey) : null;
                             $catalog   = new BlockCatalog($model, $settings->exclude(), $pexels !== null);
 
-                            $result = (new Generator($apiKey, (string) $kirby->option('kirbydesk.kirby-contentwizard.model', 'claude-opus-5')))
+                            $result = (new Generator($apiKey, (string) $kirby->option('kirbydesk.kirby-contentwizard.model', 'claude-sonnet-5')))
                                 ->generate($catalog->blocks(), [
                                     'language' => $language?->name() ?? 'English',
                                     'title'    => $model->title()->value(),
