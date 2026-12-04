@@ -1,6 +1,6 @@
 {
 	"name": "kirbydesk/kirby-contentwizard",
-	"version": "1.0.3",
+	"version": "1.0.4",
 	"description": "AI page generator for Kirby CMS",
 	"type": "kirby-plugin",
 	"keywords": [
@@ -29,6 +29,7 @@
 		"getkirby/composer-installer": "^1.2",
 		"kirbydesk/kirby-pagewizard": "^1.1.53",
 		"kirbydesk/kirby-projectwizard": "^1.0.86",
-		"anthropic-ai/sdk": "^0.49.0"
+		"anthropic-ai/sdk": "^0.49.0",
+		"guzzlehttp/guzzle": "^7.8"
 	}
 }
