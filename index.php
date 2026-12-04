@@ -262,9 +262,12 @@ Kirby::plugin('kirbydesk/kirby-contentwizard', [
                                     'fields'       => $fields,
                                     'value'        => ['brief' => '', 'mode' => 'append'],
                                     'size'         => 'large',
+                                    // (the icon as the dialog's: an icon in the
+                                    // submit button would replace Kirby's spinner
+                                    // while the page is written)
+                                    'icon'         => 'wand',
                                     'submitButton' => [
                                         'text'  => t('contentwizard.dialog.submit', 'Create'),
-                                        'icon'  => 'wand',
                                         'theme' => 'positive',
                                     ],
                                 ],
