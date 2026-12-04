@@ -41,6 +41,9 @@ final class BlockCatalog
      * fields are presentation (alignment, size, style) and stay on the
      * project defaults; they would also bloat the response schema.
      */
+    /** Files fields (Kirby 6 calls them filepicker). */
+    private const FILE_TYPES = ['files', 'filepicker'];
+
     private const IGNORED_TYPES = ['headline', 'hidden', 'info', 'line', 'gap', 'pwalign', 'pwicon', 'toggle', 'toggles', 'select', 'radio', 'multiselect', 'color', 'range', 'number', 'link', 'url'];
 
     /** Pseudo field for a block's background video/image (style tab). */
@@ -92,7 +95,9 @@ final class BlockCatalog
     public function contentFields(string $type): array
     {
         $fieldset = $this->fieldset($type);
-        return $fieldset?->tabs()['content']['fields'] ?? [];
+        // (names in lower case, as Kirby stores the content: pagewizard writes
+        // e.g. backgroundType, the block's values say backgroundtype)
+        return array_change_key_case($fieldset?->tabs()['content']['fields'] ?? []);
     }
 
     /** Catalog entry of a (nested) block type described by blocks(). */
@@ -104,7 +109,7 @@ final class BlockCatalog
     /** All fields of a block type across tabs (Kirby field props). */
     public function allFields(string $type): array
     {
-        return $this->fieldset($type)?->fields() ?? [];
+        return array_change_key_case($this->fieldset($type)?->fields() ?? []);
     }
 
     /** Background spec of a block type, or null. */
@@ -145,7 +150,7 @@ final class BlockCatalog
             if (in_array($fieldType, self::BLOCKING_TYPES, true) && !empty($field['required'])) return null;
             if (in_array($fieldType, self::IGNORED_TYPES, true)) continue;
 
-            if ($fieldType === 'files') {
+            if (in_array($fieldType, self::FILE_TYPES, true)) {
                 $hasFiles = true;
                 if ($this->images && self::isSingleImage($field)) {
                     $fields[$name] = ['kind' => 'image', 'label' => self::english($field['label'] ?? null), 'required' => false];
@@ -166,7 +171,7 @@ final class BlockCatalog
             // Single images outside the content tab (e.g. a card's image
             // in the style tab) are decoration: filled when possible.
             foreach ($this->fieldset($type)?->fields() ?? [] as $name => $field) {
-                if (isset($fields[$name]) || ($field['type'] ?? null) !== 'files') continue;
+                if (isset($fields[$name]) || !in_array($field['type'] ?? null, self::FILE_TYPES, true)) continue;
                 if (!empty($field['when']) || !self::isSingleImage($field)) continue;
                 if (array_key_exists($name, $this->contentFields($type))) continue;
                 $fields[$name] = ['kind' => 'image', 'label' => self::english($field['label'] ?? null), 'required' => false, 'optional' => true];
@@ -212,12 +217,12 @@ final class BlockCatalog
      */
     private function backgroundSpec(string $type): ?array
     {
-        $all = $this->fieldset($type)?->fields() ?? [];
+        $all = $this->allFields($type);
         if (($all['backgroundtype']['type'] ?? null) !== 'toggles') return null;
 
         $spec = ['kind' => 'background', 'label' => 'Background', 'required' => false, 'typeField' => 'backgroundtype'];
         foreach ($all as $name => $field) {
-            if (($field['type'] ?? null) !== 'files') continue;
+            if (!in_array($field['type'] ?? null, self::FILE_TYPES, true)) continue;
             $when = array_change_key_case($field['when'] ?? []);
             if (($when['backgroundtype'] ?? null) === 'video') $spec['video'] = $name;
             if (($when['backgroundtype'] ?? null) === 'image') $spec['image'] = $name;
@@ -231,8 +236,10 @@ final class BlockCatalog
     {
         if (($field['multiple'] ?? true) !== false && ($field['max'] ?? null) !== 1) return false;
 
-        $accept   = (string) ($field['uploads']['accept'] ?? '');
-        $template = (string) ($field['uploads']['template'] ?? '');
+        // (uploads: the template's name or its options)
+        $uploads  = $field['uploads'] ?? [];
+        $accept   = is_array($uploads) ? (string) ($uploads['accept'] ?? '') : '';
+        $template = is_array($uploads) ? (string) ($uploads['template'] ?? '') : (string) $uploads;
         return str_contains($accept, '.jpg') || str_contains($template, 'Image');
     }
 
@@ -250,7 +257,10 @@ final class BlockCatalog
     private function blocksSpec(array $field, array $base, int $depth): ?array
     {
         $types = [];
-        foreach (array_keys($field['fieldsets'] ?? []) as $type) {
+        // (fieldsets as a list of types or keyed by type)
+        $fieldsets = $field['fieldsets'] ?? [];
+        foreach (array_is_list($fieldsets) ? $fieldsets : array_keys($fieldsets) as $type) {
+            if (!is_string($type)) continue;
             $entry = $this->describe($type, $depth + 1);
             if ($entry !== null) $types[] = $entry;
         }
