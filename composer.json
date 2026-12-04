@@ -1,6 +1,6 @@
 {
 	"name": "kirbydesk/kirby-contentwizard",
-	"version": "1.0.4",
+	"version": "1.0.5",
 	"description": "AI page generator for Kirby CMS",
 	"type": "kirby-plugin",
 	"keywords": [
